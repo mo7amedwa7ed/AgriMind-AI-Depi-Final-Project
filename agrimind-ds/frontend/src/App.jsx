@@ -3,7 +3,7 @@ import { useApi } from "./api"; import { Async, Select } from "./ui";
 import EDA from "./pages/EDA"; import Stats from "./pages/Stats"; import Features from "./pages/Features"; import Compare from "./pages/Compare"; import Explain from "./pages/Explain"; import Predictions from "./pages/Predictions";
 const PAGES = { "Predictions": Predictions, "EDA": EDA, "Statistics": Stats, "Feature Engineering": Features, "Model Comparison": Compare, "Explainability": Explain };
 export default function App() {
-  const t = useApi("/tasks"); const [page, setPage] = useState("EDA"); const [slug, setSlug] = useState(null);
+  const t = useApi("/api/tasks"); const [page, setPage] = useState("EDA"); const [slug, setSlug] = useState(null);
   const Page = PAGES[page];
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
