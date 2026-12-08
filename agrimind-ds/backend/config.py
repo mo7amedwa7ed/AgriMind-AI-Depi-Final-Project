@@ -6,7 +6,9 @@ outside one developer's absolute Windows environment.
 from pathlib import Path
 import os
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = BACKEND_ROOT.parent.parent
+
 DATA_ROOT = PROJECT_ROOT / "Data"
 MODELS_ROOT = PROJECT_ROOT / "models"
 
