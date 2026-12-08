@@ -9,7 +9,7 @@ from core import common, eda, stats, features, models, explain
 from core.common import AppError
 
 app = FastAPI(title="AgriMind AI – Data Science API")
-allowed_origins = os.environ.get("AGRIMIND_CORS_ORIGINS", "https://agrimind-ai-one.vercel.app/").split(",")
+allowed_origins = os.environ.get("AGRIMIND_CORS_ORIGINS", "http://localhost:5173/").split(",")
 app.add_middleware(CORSMiddleware, allow_origins=[origin.strip() for origin in allowed_origins if origin.strip()], allow_methods=["*"], allow_headers=["*"])
 _data, _cache = {}, {}
 
