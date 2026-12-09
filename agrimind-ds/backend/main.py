@@ -4,7 +4,8 @@ from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from config import TASKS, MODELS_ROOTfrom core import common, eda, stats, features, models, explain
+from config import TASKS
+from core import common, eda, stats, features, models, explain
 from core.common import AppError
 import hashlib
 from pathlib import Path
