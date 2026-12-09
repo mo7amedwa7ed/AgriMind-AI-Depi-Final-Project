@@ -4,9 +4,10 @@ from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from config import TASKS
-from core import common, eda, stats, features, models, explain
+from config import TASKS, MODELS_ROOTfrom core import common, eda, stats, features, models, explain
 from core.common import AppError
+import hashlib
+from pathlib import Path
 
 app = FastAPI(title="AgriMind AI – Data Science API")
 allowed_origins = os.environ.get("AGRIMIND_CORS_ORIGINS", "https://agrimind-ai-one.vercel.app/").split(",")
@@ -282,3 +283,27 @@ def explain_local(task: str, index: int = Query(0, ge=0)):
     m, Xs, sv, _ = _shap(task)
     if index >= len(Xs): raise AppError(422, f"index must be < {len(Xs)}")
     return dict(index=index, n_samples=len(Xs), **explain.local(m, Xs, sv, index))
+
+
+
+
+import hashlib
+
+@app.get("/api/debug/model-check")
+def model_check():
+    path = Path(MODELS_ROOT) / "irrigation_prediction_model.pkl"
+
+    if not path.exists():
+        return {"exists": False}
+
+    h = hashlib.sha256()
+
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+
+    return {
+        "exists": True,
+        "size": path.stat().st_size,
+        "sha256": h.hexdigest()
+    }
