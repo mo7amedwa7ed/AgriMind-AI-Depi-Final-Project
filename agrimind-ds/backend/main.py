@@ -30,6 +30,8 @@ async def _app_err(_, e): return JSONResponse({"detail": e.msg}, status_code=e.s
 @app.exception_handler(Exception)
 async def _any_err(_, e): return JSONResponse({"detail": "Internal server error", "error_type": type(e).__name__}, status_code=500)
 
+_data = {}
+
 def ctx(task):
     if task not in TASKS: raise AppError(404, f"Unknown task '{task}'. Valid: {list(TASKS)}")
     if task not in _data: _data[task] = common.load(TASKS[task])
