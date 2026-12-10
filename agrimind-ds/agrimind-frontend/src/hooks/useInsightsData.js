@@ -1,24 +1,49 @@
-import { useEffect, useState } from "react";
-import { fetchInsightsData } from "../services/api";
-import { toRows, numericColumns } from "../utils/stats";
 
-/** Loads real tabular data once. Status: loading | ready | empty | error. */
+import { useEffect, useState } from "react";
+import { fetchEDA } from "../services/api";
+
+const TASKS = ["crop", "irrigation", "yield"];
+
 export default function useInsightsData() {
-  const [state, setState] = useState({ status: "loading", rows: [], columns: [], error: "" });
+  const [state, setState] = useState({
+    status: "loading",
+    data: {},
+    error: "",
+  });
 
   useEffect(() => {
     let alive = true;
-    fetchInsightsData()
-      .then((payload) => {
-        if (!alive) return;
-        const rows = toRows(payload);
-        const columns = numericColumns(rows);
-        setState(rows.length && columns.length >= 2
-          ? { status: "ready", rows, columns, error: "" }
-          : { status: "empty", rows: [], columns: [], error: "" });
+
+    Promise.all(
+      TASKS.map(async (task) => {
+        const result = await fetchEDA(task);
+        return [task, result];
       })
-      .catch((e) => alive && setState({ status: "error", rows: [], columns: [], error: e.message }));
-    return () => { alive = false; };
+    )
+      .then((results) => {
+        if (!alive) return;
+
+        const data = Object.fromEntries(results);
+
+        setState({
+          status: "ready",
+          data,
+          error: "",
+        });
+      })
+      .catch((error) => {
+        if (!alive) return;
+
+        setState({
+          status: "error",
+          data: {},
+          error: error.message,
+        });
+      });
+
+    return () => {
+      alive = false;
+    };
   }, []);
 
   return state;

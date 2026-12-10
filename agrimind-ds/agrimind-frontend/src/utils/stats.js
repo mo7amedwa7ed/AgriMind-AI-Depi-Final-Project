@@ -43,3 +43,28 @@ export function topPairs(rows, cols, limit = 4) {
 }
 
 export const prettify = (k) => k.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+
+
+export function topPairsFromMatrix(labels = [], matrix = [], limit = 4) {
+  const pairs = [];
+
+  for (let i = 0; i < labels.length; i++) {
+    for (let j = i + 1; j < labels.length; j++) {
+      const value = matrix[i]?.[j];
+
+      if (typeof value !== "number" || !Number.isFinite(value)) {
+        continue;
+      }
+
+      pairs.push({ x: labels[i], y: labels[j], r: value });
+    }
+  }
+
+  return pairs
+    .sort((a, b) => Math.abs(b.r) - Math.abs(a.r))
+    .slice(0, limit);
+}
+
+  String(key)
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
