@@ -10,6 +10,7 @@ from core.common import AppError
 import hashlib
 from pathlib import Path
 import sklearn
+import hashlib
 
 app = FastAPI(title="AgriMind AI – Data Science API")
 allowed_origins = os.environ.get(
@@ -128,6 +129,40 @@ def _model(task):
         raise AppError(404, f"Model not found: {path}")
     return joblib.load(path)
 
+@app.get("/api/debug/model-file/{task}")
+def debug_model_file(task: str):
+    if task not in TASKS:
+        raise AppError(404, "Unknown task")
+
+    path = TASKS[task]["model"]
+
+    if not os.path.exists(path):
+        return {
+            "exists": False,
+            "path": path
+        }
+
+    with open(path, "rb") as f:
+        file_hash = hashlib.sha256()
+        first_bytes = f.read(150)
+        file_hash.update(first_bytes)
+
+        while True:
+            chunk = f.read(1024 * 1024)
+            if not chunk:
+                break
+            file_hash.update(chunk)
+
+    return {
+        "exists": True,
+        "path": path,
+        "size": os.path.getsize(path),
+        "sha256": file_hash.hexdigest(),
+        "header": first_bytes[:50].decode("utf-8", errors="replace"),
+        "is_lfs_pointer": first_bytes.startswith(
+            b"version https://git-lfs.github.com/spec/v1"
+        )
+    }
 
 @app.post("/api/crop/predict")
 def predict_crop(req: CropPredictionRequest):
