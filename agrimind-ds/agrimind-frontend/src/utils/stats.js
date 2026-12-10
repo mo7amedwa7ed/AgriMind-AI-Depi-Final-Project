@@ -64,7 +64,3 @@ export function topPairsFromMatrix(labels = [], matrix = [], limit = 4) {
     .sort((a, b) => Math.abs(b.r) - Math.abs(a.r))
     .slice(0, limit);
 }
-
-  String(key)
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
